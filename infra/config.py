@@ -17,7 +17,7 @@ from defaults import (
 )
 from errors import (
     ConfigurationError,
-    ConfigurationScope,
+    DiagnosticScope,
 )
 from schema import (
     ALLOWED_APPLICATION_DOMAIN_DEPLOYMENT_KEYS,
@@ -239,7 +239,7 @@ class Settings:
         if not isinstance(domain.get("apex", True), bool):
             raise ConfigurationError(
                 message="apex is not a Boolean value.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Set apex to true or false.",
             )
@@ -247,7 +247,7 @@ class Settings:
         if not isinstance(domain.get("wildcard", False), bool):
             raise ConfigurationError(
                 message="wildcard is not a Boolean value.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Set wildcard to true or false.",
             )
@@ -262,7 +262,7 @@ class Settings:
         if not isinstance(domain_application_entries, list):
             raise ConfigurationError(
                 message="applications is not a list.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define applications as a YAML list or omit it when no applications are required.",
             )
@@ -279,7 +279,7 @@ class Settings:
             if application_name in configured_application_names:
                 raise ConfigurationError(
                     message=f"Application '{application_name}' is configured more than once.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Configure each application only once per domain.",
                 )
@@ -289,7 +289,7 @@ class Settings:
             if application_name not in self.application_catalog:
                 raise ConfigurationError(
                     message=f"Application '{application_name}' is not present in the application catalog.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint=f"Add '{application_name}' to {APPLICATION_CATALOG_FILE.name} or remove it from this domain's applications list.",
                 )
@@ -310,7 +310,7 @@ class Settings:
         if missing_oidc_providers:
             raise ConfigurationError(
                 message=f"OIDC provider application(s) are not deployed on this domain: {', '.join(sorted(missing_oidc_providers))}.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Add the missing OIDC provider application(s) to this domain's applications list.",
             )
@@ -322,7 +322,7 @@ class Settings:
             if not domain_application_entry:
                 raise ConfigurationError(
                     message="An application entry has no name.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Use a non-empty application identifier.",
                 )
@@ -332,7 +332,7 @@ class Settings:
         if not isinstance(domain_application_entry, dict):
             raise ConfigurationError(
                 message="An application entry is neither a string nor a dictionary.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define an application as a name or as a single-key mapping containing domain deployment configuration.",
             )
@@ -340,7 +340,7 @@ class Settings:
         if len(domain_application_entry) != 1:
             raise ConfigurationError(
                 message="An application entry does not contain exactly one application.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define each application as a single-key mapping.",
             )
@@ -350,7 +350,7 @@ class Settings:
         if not isinstance(application_name, str) or not application_name:
             raise ConfigurationError(
                 message="An application entry has an invalid name.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Use a non-empty application identifier as the mapping key.",
             )
@@ -358,7 +358,7 @@ class Settings:
         if application_domain_deployment_config is not None and not isinstance(application_domain_deployment_config, dict):
             raise ConfigurationError(
                 message=f"Domain deployment configuration for application '{application_name}' is not a dictionary.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define the application domain deployment configuration as a YAML mapping.",
             )
@@ -372,7 +372,7 @@ class Settings:
         if host_prefix is not None and (not isinstance(host_prefix, str) or not host_prefix.strip()):
             raise ConfigurationError(
                 message="host_prefix is not a non-empty string.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Set host_prefix to a non-empty hostname prefix.",
             )
@@ -382,7 +382,7 @@ class Settings:
         if not isinstance(image, dict):
             raise ConfigurationError(
                 message="image is not a dictionary.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define image as a YAML mapping containing repository and tag.",
             )
@@ -398,7 +398,7 @@ class Settings:
                 if not isinstance(image_value, str) or not image_value.strip():
                     raise ConfigurationError(
                         message=f"image.{image_key} is not a non-empty string.",
-                        scope=ConfigurationScope.DOMAIN,
+                        scope=DiagnosticScope.DOMAIN,
                         name=domain_name,
                         hint=f"Set image.{image_key} to a non-empty string.",
                     )
@@ -413,7 +413,7 @@ class Settings:
 
                 raise ConfigurationError(
                     message="Image deployment configuration is enabled, but the application catalog does not define all required image Helm parameter paths.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint=f"Configure the following missing Helm parameter path(s) for '{application_name}': {', '.join(sorted(missing_parameter_paths))}.",
                 )
@@ -423,7 +423,7 @@ class Settings:
         if not isinstance(authentication, dict):
             raise ConfigurationError(
                 message="authentication is not a dictionary.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define authentication as a YAML mapping.",
             )
@@ -435,7 +435,7 @@ class Settings:
         if not isinstance(oidc, dict):
             raise ConfigurationError(
                 message="authentication.oidc is not a dictionary.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint="Define authentication.oidc as a YAML mapping.",
             )
@@ -449,7 +449,7 @@ class Settings:
             if "oidc" not in application_auth_config:
                 raise ConfigurationError(
                     message="OIDC authentication is enabled for this deployment, but the application catalog does not define OIDC support.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Add authentication.oidc to the application catalog entry or remove authentication.oidc from the domain deployment configuration.",
                 )
@@ -459,7 +459,7 @@ class Settings:
             if not isinstance(provider, str) or not provider.strip():
                 raise ConfigurationError(
                     message="authentication.oidc.identity_provider is not a non-empty string.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Set authentication.oidc.identity_provider to a non-empty application identifier.",
                 )
@@ -467,7 +467,7 @@ class Settings:
             if provider not in self.application_catalog:
                 raise ConfigurationError(
                     message=f"OIDC provider application '{provider}' is not present in the application catalog.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint=f"Add '{provider}' to {APPLICATION_CATALOG_FILE.name} or configure a supported OIDC provider application.",
                 )
@@ -479,7 +479,7 @@ class Settings:
         if unknown_keys:
             raise ConfigurationError(
                 message=f"Unknown key(s) in '{section_name}': {', '.join(sorted(unknown_keys))}.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint=f"Remove the unsupported key(s) from the '{section_name}' section.",
             )
@@ -489,7 +489,7 @@ class Settings:
         if not isinstance(application_config, dict):
             raise ConfigurationError(
                 message="Configuration must be a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint=f"Define '{application_name}' as a YAML mapping in {APPLICATION_CATALOG_FILE.name}.",
             )
@@ -497,7 +497,7 @@ class Settings:
         if not re.fullmatch(APPLICATION_IDENTIFIER_PATTERN, application_name):
             raise ConfigurationError(
                 message="Application identifier is invalid.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Use only lowercase letters, digits and underscores. The name must start with a lowercase letter.",
             )
@@ -510,7 +510,7 @@ class Settings:
 
             raise ConfigurationError(
                 message="default_host_prefix is not a non-empty string.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Set default_host_prefix to a hostname prefix, such as 'www', 'auth' or 'dashboard'.",
             )
@@ -520,7 +520,7 @@ class Settings:
         if not isinstance(secret_requirements, list):
             raise ConfigurationError(
                 message="secret_requirements is not a list.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define secret_requirements as a YAML list or omit it when no application secrets are required.",
             )
@@ -528,7 +528,7 @@ class Settings:
         if len(secret_requirements) != len(set(secret_requirements)):
             raise ConfigurationError(
                 message="secret_requirements contains duplicates.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="List each secret requirement only once.",
             )
@@ -536,7 +536,7 @@ class Settings:
         if secret_requirements and not application_config.get("namespace", False):
             raise ConfigurationError(
                 message="secret_requirements are defined, but namespace is not enabled.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Set namespace to true or remove secret_requirements.",
             )
@@ -546,7 +546,7 @@ class Settings:
             if not isinstance(secret_name, str) or not secret_name.strip():
                 raise ConfigurationError(
                     message="A secret requirement is not a non-empty string.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Use a non-empty string for every entry in secret_requirements.",
                 )
@@ -556,7 +556,7 @@ class Settings:
             if not os.environ.get(env_name):
                 raise ConfigurationError(
                     message=f"{env_name} is not set.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint=f"Add {env_name} to {SECRETS_FILE.name} or set the environment variable.",
                 )
@@ -566,7 +566,7 @@ class Settings:
         if not isinstance(database_config, dict):
             raise ConfigurationError(
                 message="database is not a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define database as a YAML mapping or omit it when no database is required.",
             )
@@ -578,7 +578,7 @@ class Settings:
         if not isinstance(database_enabled, bool):
             raise ConfigurationError(
                 message="database.enabled is not a Boolean value.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Set database.enabled to true or false.",
             )
@@ -588,7 +588,7 @@ class Settings:
         if not isinstance(connection_url_secret_enabled, bool):
             raise ConfigurationError(
                 message="database.connection_url_secret is not a Boolean value.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Set database.connection_url_secret to true or false.",
             )
@@ -598,7 +598,7 @@ class Settings:
             if not database_enabled:
                 raise ConfigurationError(
                     message="database.connection_url_secret is enabled while database.enabled is disabled.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Set database.enabled to true or disable database.connection_url_secret.",
                 )
@@ -606,7 +606,7 @@ class Settings:
             if not application_config.get("namespace", False):
                 raise ConfigurationError(
                     message="database.connection_url_secret is enabled, but namespace is not enabled.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Set namespace to true or disable database.connection_url_secret.",
                 )
@@ -616,7 +616,7 @@ class Settings:
         if not isinstance(authentication_config, dict):
             raise ConfigurationError(
                 message="authentication is not a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define authentication as a YAML mapping or omit it when no authentication integration is supported.",
             )
@@ -628,7 +628,7 @@ class Settings:
         if not isinstance(oidc_config, dict):
             raise ConfigurationError(
                 message="authentication.oidc is not a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define authentication.oidc as a YAML mapping.",
             )
@@ -642,7 +642,7 @@ class Settings:
             if oidc_display_name is not None and (not isinstance(oidc_display_name, str) or not oidc_display_name.strip()):
                 raise ConfigurationError(
                     message="authentication.oidc.display_name is not a non-empty string.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Set authentication.oidc.display_name to a non-empty display name or omit it to use the identity provider name instead.",
                 )
@@ -652,7 +652,7 @@ class Settings:
             if not isinstance(oidc_secret_requirements, list):
                 raise ConfigurationError(
                     message="authentication.oidc.secret_requirements is not a list.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Define authentication.oidc.secret_requirements as a YAML list.",
                 )
@@ -660,7 +660,7 @@ class Settings:
             if len(oidc_secret_requirements) != len(set(oidc_secret_requirements)):
                 raise ConfigurationError(
                     message="authentication.oidc.secret_requirements contains duplicates.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="List each OIDC secret requirement only once.",
                 )
@@ -670,7 +670,7 @@ class Settings:
                 if not isinstance(secret_name, str) or not secret_name.strip():
                     raise ConfigurationError(
                         message="An OIDC secret requirement is not a non-empty string.",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint="Use a non-empty string for every entry in authentication.oidc.secret_requirements.",
                     )
@@ -680,7 +680,7 @@ class Settings:
                 if not os.environ.get(env_name):
                     raise ConfigurationError(
                         message=f"{env_name} is not set.",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint=f"Add {env_name} to {SECRETS_FILE.name} or set the environment variable.",
                     )
@@ -702,7 +702,7 @@ class Settings:
 
                 raise ConfigurationError(
                     message="authentication.oidc.secret_requirements is invalid.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint=" ".join(hints),
                 )
@@ -712,7 +712,7 @@ class Settings:
             if not isinstance(oidc_helm_parameter_paths, dict):
                 raise ConfigurationError(
                     message="authentication.oidc.helm_parameter_paths is not a dictionary.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Define authentication.oidc.helm_parameter_paths as a YAML mapping.",
                 )
@@ -724,7 +724,7 @@ class Settings:
                 if not isinstance(parameter_path, str) or not parameter_path.strip():
                     raise ConfigurationError(
                         message=f"authentication.oidc.helm_parameter_paths.{parameter_name} is not a non-empty string.",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint="Set the parameter path to the corresponding non-empty Helm values path.",
                     )
@@ -735,7 +735,7 @@ class Settings:
                 if actual_index_count != expected_index_count:
                     raise ConfigurationError(
                         message=f"authentication.oidc.helm_parameter_paths.{parameter_name} contains {actual_index_count} '{HELM_PATH_INDEX_PLACEHOLDER}' index placeholder(s).",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint=f"Use exactly {expected_index_count} '{HELM_PATH_INDEX_PLACEHOLDER}' index placeholder(s) in this parameter path.",
                     )
@@ -745,7 +745,7 @@ class Settings:
         if not isinstance(chart_config, dict):
             raise ConfigurationError(
                 message="chart is not a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define chart as a YAML mapping containing repository_url and version.",
             )
@@ -757,7 +757,7 @@ class Settings:
         if chart_source not in {"remote", "local"}:
             raise ConfigurationError(
                 message=f"chart.source has unsupported value '{chart_source}'.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Set chart.source to 'remote' or 'local', or omit it to use the default ('remote').",
             )
@@ -768,7 +768,7 @@ class Settings:
                 if not isinstance(value, str) or not value.strip():
                     raise ConfigurationError(
                         message=f"chart.{key} is not a non-empty string.",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint=f"Set chart.{key} for a remote Helm chart.",
                     )
@@ -777,7 +777,7 @@ class Settings:
                 if key in chart_config:
                     raise ConfigurationError(
                         message=f"chart.{key} is configured for a local Helm chart.",
-                        scope=ConfigurationScope.APPLICATION,
+                        scope=DiagnosticScope.APPLICATION,
                         name=application_name,
                         hint=f"Remove chart.{key}; local charts are loaded from apps/{application_name}/.",
                     )
@@ -787,7 +787,7 @@ class Settings:
         if not isinstance(helm_parameter_paths, dict):
             raise ConfigurationError(
                 message="helm_parameter_paths is not a dictionary.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint="Define helm_parameter_paths as a YAML mapping or omit it when no generated Helm parameters are required.",
             )
@@ -799,7 +799,7 @@ class Settings:
             if not isinstance(parameter_path, str) or not parameter_path.strip():
                 raise ConfigurationError(
                     message=f"helm_parameter_paths.{parameter_name} is not a non-empty string.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint="Set the parameter path to the corresponding non-empty Helm values path.",
                 )
@@ -810,7 +810,7 @@ class Settings:
             if actual_index_count != expected_index_count:
                 raise ConfigurationError(
                     message=f"helm_parameter_paths.{parameter_name} contains {actual_index_count} '{HELM_PATH_INDEX_PLACEHOLDER}' index placeholder(s).",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint=f"Use exactly {expected_index_count} '{HELM_PATH_INDEX_PLACEHOLDER}' index placeholder(s) in this parameter path."
                 )
@@ -820,7 +820,7 @@ class Settings:
             if parameter_name in helm_parameter_paths and not database_enabled:
                 raise ConfigurationError(
                     message=f"helm_parameter_paths.{parameter_name} is configured while database.enabled is disabled.",
-                    scope=ConfigurationScope.APPLICATION,
+                    scope=DiagnosticScope.APPLICATION,
                     name=application_name,
                     hint=f"Set database.enabled to true or remove helm_parameter_paths.{parameter_name}.",
                 )
@@ -831,7 +831,7 @@ class Settings:
             missing_parameters = INGRESS_HELM_PARAMETER_PATH_KEYS - configured_ingress_parameters
             raise ConfigurationError(
                 message="Ingress Helm parameter paths are incomplete.",
-                scope=ConfigurationScope.APPLICATION,
+                scope=DiagnosticScope.APPLICATION,
                 name=application_name,
                 hint=f"Configure the following missing parameter path(s): {', '.join(sorted(missing_parameters))}.",
             )
@@ -843,7 +843,7 @@ class Settings:
         if domain_ttl is not None and domain_ttl < MIN_DNS_TTL:
             raise ConfigurationError(
                 message=f"ttl is less than {MIN_DNS_TTL} seconds.",
-                scope=ConfigurationScope.DOMAIN,
+                scope=DiagnosticScope.DOMAIN,
                 name=domain_name,
                 hint=f"Set ttl to at least {MIN_DNS_TTL} seconds.",
             )
@@ -855,7 +855,7 @@ class Settings:
             if not record_name:
                 raise ConfigurationError(
                     message=f"DNS record #{record_index} has no name.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Set the name for every DNS record.",
                 )
@@ -863,7 +863,7 @@ class Settings:
             if not record.get("type"):
                 raise ConfigurationError(
                     message=f"DNS record '{record_name}' has no type.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Set the type for every DNS record.",
                 )
@@ -871,7 +871,7 @@ class Settings:
             if not record.get("data"):
                 raise ConfigurationError(
                     message=f"DNS record '{record_name}' has no data.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint="Set the data for every DNS record.",
                 )
@@ -881,7 +881,7 @@ class Settings:
             if record_ttl is not None and record_ttl < MIN_DNS_TTL:
                 raise ConfigurationError(
                     message=f"DNS record '{record_name}' ttl is less than {MIN_DNS_TTL} seconds.",
-                    scope=ConfigurationScope.DOMAIN,
+                    scope=DiagnosticScope.DOMAIN,
                     name=domain_name,
                     hint=f"Set the DNS record ttl to at least {MIN_DNS_TTL} seconds.",
                 )

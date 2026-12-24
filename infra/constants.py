@@ -1,4 +1,6 @@
 VULTR_CREDENTIALS_SECRET_KEY = "vultr_credentials"
+VULTR_API_VERSION = "api.vultr.com/v2"
+VULTR_API_TIMEOUT = 30
 ARGOCD_API_VERSION = "argoproj.io/v1alpha1"
 ARGOCD_APPLICATION_FINALIZER = "resources-finalizer.argocd.argoproj.io"
 ARGOCD_APPLICATION_KIND = "Application"

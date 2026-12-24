@@ -28,7 +28,7 @@ vultr_provider = create_vultr_provider(settings)
 
 # Kubernetes cluster
 cluster = create_cluster(settings, vultr_provider)
-platform_ip = get_first_worker_public_ip(cluster, vultr_provider)
+platform_ip = get_first_worker_public_ip(settings, vultr_provider, cluster)
 
 # DNS
 dns_records = create_dns_records(settings, platform_ip, vultr_provider)

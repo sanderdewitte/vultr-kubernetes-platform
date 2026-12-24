@@ -1,16 +1,17 @@
 from enum import Enum
 
 
-class ConfigurationScope(Enum):
+class DiagnosticScope(Enum):
 
     PLATFORM = "Platform"
     DOMAIN = "Domain"
     APPLICATION = "Application"
+    INFRASTRUCTURE = "Infrastructure"
 
 
-class ConfigurationError(ValueError):
+class _DiagnosticError(Exception):
 
-    def __init__(self, message: str, *, scope: ConfigurationScope = ConfigurationScope.PLATFORM, name: str | None = None, hint: str | None = None) -> None:
+    def __init__(self, message: str, *, scope: DiagnosticScope, name: str | None = None, hint: str | None = None) -> None:
 
         error_message = f"\n{scope.value}"
 
@@ -23,3 +24,17 @@ class ConfigurationError(ValueError):
             error_message += f"\nHint: {hint}"
 
         super().__init__(error_message)
+
+
+class ConfigurationError(_DiagnosticError, ValueError):
+
+    def __init__(self, message: str, *, scope: DiagnosticScope = DiagnosticScope.PLATFORM, name: str | None = None, hint: str | None = None) -> None:
+
+        super().__init__(message, scope=scope, name=name, hint=hint)
+
+
+class InfrastructureError(_DiagnosticError, RuntimeError):
+
+    def __init__(self, message: str, *, scope: DiagnosticScope = DiagnosticScope.INFRASTRUCTURE, name: str | None = None, hint: str | None = None) -> None:
+
+        super().__init__(message, scope=scope, name=name, hint=hint)
